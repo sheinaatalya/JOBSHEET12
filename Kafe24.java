@@ -13,7 +13,7 @@ public class Kafe24 {
         System.out.println("==========================");
     }
 
-    public static int hitungTotalHarga24(int pilihanMenu, int banyakItem) {
+    public static int hitungTotalHargaNoAbsen24(int pilihanMenu, int banyakItem) {
 
         int[] hargaItems = {
             15000, 20000, 22000, 12000, 10000, 18000
@@ -24,21 +24,87 @@ public class Kafe24 {
         return hargaTotal;
     }
 
+    public static int hitungDiskon(int total, String kodePromo, boolean isMember) {
+
+        double persenDiskon = 0;
+
+        if (kodePromo.equalsIgnoreCase("DISKON50")) {
+            persenDiskon = 0.50;
+        } else if (kodePromo.equalsIgnoreCase("DISKON30")) {
+            persenDiskon = 0.30;
+        } else {
+            System.out.println("Kode promo invalid");
+        }
+
+        if (isMember) {
+            persenDiskon += 0.10;
+        }
+
+        if (persenDiskon > 1.0) {
+            persenDiskon = 1.0;
+        }
+
+        int nominalDiskon = (int) (total * persenDiskon);
+
+        return nominalDiskon;
+    }
+
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
 
+        int total = 0;
+
         Menu();
 
-        System.out.print("Masukkan nomor menu yang ingin Anda pesan: ");
-        int pilihanMenu = sc.nextInt();
+        System.out.println("Silakan pesan 2 jenis menu.");
+        System.out.println();
 
-        System.out.print("Masukkan jumlah item yang ingin dipesan: ");
-        int banyakItem = sc.nextInt();
+        for (int i = 0; i < 2; i++) {
 
-        int totalBayar = hitungTotalHarga24(pilihanMenu, banyakItem);
+            System.out.print("Masukkan nomor menu (1-6): ");
+            int menu = sc.nextInt();
 
-        System.out.println("Total harga untuk pesanan Anda: Rp " + totalBayar);
+            if (menu < 1 || menu > 6) {
+                System.out.println("Menu tidak tersedia");
+                i--;
+                continue;
+            }
+
+            System.out.print("Masukkan jumlah item: ");
+            int jumlah = sc.nextInt();
+
+            if (jumlah <= 0) {
+                System.out.println("Jumlah item tidak valid");
+                i--;
+                continue;
+            }
+
+            int hargaPesanan = hitungTotalHargaNoAbsen24(menu, jumlah);
+
+            total += hargaPesanan;
+
+            System.out.println("Harga pesanan: Rp" + hargaPesanan);
+            System.out.println();
+        }
+
+        sc.nextLine();
+
+        System.out.print("Apakah Anda member? (y/n): ");
+        boolean member = sc.nextLine().equalsIgnoreCase("y");
+
+        System.out.print("Masukkan kode promo: ");
+        String kodePromo = sc.nextLine();
+
+        int diskon = hitungDiskon(total, kodePromo, member);
+
+        int totalBayar = total - diskon;
+
+        System.out.println();
+        System.out.println("===== RINCIAN PEMBAYARAN =====");
+        System.out.println("Total harga       : Rp" + total);
+        System.out.println("Besar diskon      : Rp" + diskon);
+        System.out.println("Total pembayaran  : Rp" + totalBayar);
 
         sc.close();
     }
